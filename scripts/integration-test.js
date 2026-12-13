@@ -36,6 +36,9 @@ async function main() {
   const me = await api("/api/auth/me");
   assert(me.status === 200 && me.data.user?.email === email, "Session was not retained after registration.");
 
+  const dashboard = await api("/api/dashboard");
+  assert(dashboard.status === 200 && dashboard.data.donors === 0, "Dashboard did not return the initial database counts.");
+
   const donor = await api("/api/donors", {
     method: "POST",
     body: { name: "Test Donor", blood_group: "O-", area: "Chennai", availability: "Available" }
@@ -99,7 +102,15 @@ async function main() {
   const afterLogout = await api("/api/donors");
   assert(afterLogout.status === 401, "Protected endpoint remained accessible after logout.");
 
-  console.log("PASS: registration, session, authentication, donor CRUD, matching, blood request CRUD/status, hospital CRUD and logout.");
+  const login = await api("/api/auth/login", {
+    method: "POST", body: { email, password: "Test-password-2026!" }
+  });
+  assert(login.status === 200 && login.data.user?.email === email, "Login failed after account registration.");
+  const afterLogin = await api("/api/auth/me");
+  assert(afterLogin.status === 200 && afterLogin.data.user?.email === email, "Login session was not retained.");
+  await api("/api/auth/logout", { method: "POST" });
+
+  console.log("PASS: registration, login, sessions, dashboard, donor CRUD, matching, blood request CRUD/status, hospital CRUD and logout.");
 }
 
 main().catch(error => {
