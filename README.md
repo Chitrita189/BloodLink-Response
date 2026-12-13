@@ -37,3 +37,6 @@ This is an academic demonstration, not a clinical blood-bank or emergency dispat
 
 ## Deployment
 Use a Node.js hosting service with persistent disk storage. Configure HTTPS, `NODE_ENV=production`, a strong `SESSION_SECRET`, persistent storage and appropriate backups. Review privacy and security requirements before any real-world use. GitHub Pages alone cannot run this Express backend.
+
+## Hosted database preparation
+A PostgreSQL schema and setup notes are available in [DATABASE_DEPLOYMENT.md](DATABASE_DEPLOYMENT.md) and [database/schema.postgres.sql](database/schema.postgres.sql). The running application currently uses SQLite; PostgreSQL has **not** been connected yet. Do not configure a hosted deployment as PostgreSQL-backed until the server migration is completed and tested.
