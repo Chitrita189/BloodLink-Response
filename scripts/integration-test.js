@@ -1,0 +1,108 @@
+const BASE_URL = process.env.TEST_BASE_URL || "http://127.0.0.1:3000";
+let cookie = "";
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function api(path, options = {}) {
+  const headers = { "content-type": "application/json", ...(options.headers || {}) };
+  if (cookie) headers.cookie = cookie;
+  const response = await fetch(BASE_URL + path, {
+    ...options,
+    headers,
+    body: options.body === undefined ? undefined : JSON.stringify(options.body)
+  });
+  const setCookie = response.headers.get("set-cookie");
+  if (setCookie) cookie = setCookie.split(";")[0];
+  const text = await response.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  return { status: response.status, data };
+}
+
+async function main() {
+  const unauthenticated = await api("/api/donors");
+  assert(unauthenticated.status === 401, "Protected donor endpoint must reject signed-out users.");
+
+  const email = `ci-${Date.now()}@example.test`;
+  const registered = await api("/api/auth/register", {
+    method: "POST",
+    body: { name: "CI Test User", email, password: "Test-password-2026!" }
+  });
+  assert(registered.status === 201 && registered.data.user?.email === email,
+    `Registration failed: ${JSON.stringify(registered.data)}`);
+
+  const me = await api("/api/auth/me");
+  assert(me.status === 200 && me.data.user?.email === email, "Session was not retained after registration.");
+
+  const donor = await api("/api/donors", {
+    method: "POST",
+    body: { name: "Test Donor", blood_group: "O-", area: "Chennai", availability: "Available" }
+  });
+  assert(donor.status === 201 && donor.data.id, `Donor creation failed: ${JSON.stringify(donor.data)}`);
+
+  const donors = await api("/api/donors");
+  assert(donors.status === 200 && donors.data.some(item => String(item.id) === String(donor.data.id)),
+    "Created donor was not returned by donor list.");
+
+  const availability = await api(`/api/donors/${donor.data.id}`, {
+    method: "PATCH", body: { availability: "Unavailable" }
+  });
+  assert(availability.status === 200, "Donor availability update failed.");
+
+  const setAvailable = await api(`/api/donors/${donor.data.id}`, {
+    method: "PATCH", body: { availability: "Available" }
+  });
+  assert(setAvailable.status === 200, "Donor could not be marked available again.");
+
+  const matches = await api("/api/matches?blood_group=O%2B&area=Chennai");
+  assert(matches.status === 200 && matches.data.matches.some(item => String(item.id) === String(donor.data.id)),
+    `Donor matching failed: ${JSON.stringify(matches.data)}`);
+
+  const request = await api("/api/requests", {
+    method: "POST",
+    body: { patient: "Test Patient", hospital: "Test Hospital", blood_group: "O+", units: 2, area: "Chennai", priority: "Urgent" }
+  });
+  assert(request.status === 201 && request.data.id, `Blood request creation failed: ${JSON.stringify(request.data)}`);
+
+  const requests = await api("/api/requests");
+  assert(requests.status === 200 && requests.data.some(item => String(item.id) === String(request.data.id)),
+    "Created blood request was not returned by request list.");
+
+  const status = await api(`/api/requests/${request.data.id}/status`, {
+    method: "PATCH", body: { status: "Verified" }
+  });
+  assert(status.status === 200, "Blood request status update failed.");
+
+  const hospital = await api("/api/hospitals", {
+    method: "POST",
+    body: { name: "Test Hospital", area: "Chennai", contact: "0000000000" }
+  });
+  assert(hospital.status === 201 && hospital.data.id, `Hospital creation failed: ${JSON.stringify(hospital.data)}`);
+
+  const hospitals = await api("/api/hospitals");
+  assert(hospitals.status === 200 && hospitals.data.some(item => String(item.id) === String(hospital.data.id)),
+    "Created hospital was not returned by hospital list.");
+
+  for (const [path, id, label] of [
+    ["/api/hospitals/", hospital.data.id, "Hospital"],
+    ["/api/requests/", request.data.id, "Blood request"],
+    ["/api/donors/", donor.data.id, "Donor"]
+  ]) {
+    const deleted = await api(path + id, { method: "DELETE" });
+    assert(deleted.status === 200, `${label} deletion failed.`);
+  }
+
+  const logout = await api("/api/auth/logout", { method: "POST" });
+  assert(logout.status === 200, "Logout failed.");
+  const afterLogout = await api("/api/donors");
+  assert(afterLogout.status === 401, "Protected endpoint remained accessible after logout.");
+
+  console.log("PASS: registration, session, authentication, donor CRUD, matching, blood request CRUD/status, hospital CRUD and logout.");
+}
+
+main().catch(error => {
+  console.error("INTEGRATION TEST FAILED:", error.message);
+  process.exitCode = 1;
+});
