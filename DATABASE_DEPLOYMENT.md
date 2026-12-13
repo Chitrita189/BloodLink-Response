@@ -1,18 +1,22 @@
-# Database and deployment preparation
+# Neon PostgreSQL setup and deployment
 
-## Current working setup
-The application currently uses SQLite through `better-sqlite3`. Its database file is created locally at `data/bloodlink.sqlite`. The GitHub Actions check confirms that dependencies install and the server health endpoint starts; it does not provision an online database or host the website.
+## Current database setup
+The application now uses PostgreSQL through the `pg` driver. On startup it applies the idempotent schema in `database/schema.postgres.sql` and creates a PostgreSQL-backed session table.
 
-## PostgreSQL preparation
-A PostgreSQL-compatible schema is provided at `database/schema.postgres.sql`. It defines the same four data areas as the SQLite version: users, donors, blood requests and hospitals.
+## Configure the application
+Set these environment variables in the Node.js hosting service:
+- `DATABASE_URL`: the Neon PostgreSQL connection string. Keep it private and use the pooled connection string from Neon.
+- `SESSION_SECRET`: a random secret of at least 32 characters.
+- `NODE_ENV`: `production`.
+- `PORT`: supplied by the hosting service when applicable.
 
-**This schema is preparation only.** The current `server.js` still uses SQLite. Do not set a PostgreSQL `DATABASE_URL` or deploy expecting PostgreSQL support until the server's database access layer has been migrated and tested.
+Never commit a real connection string, password, or `.env` file. Do not paste credentials into chat or frontend JavaScript.
 
-## Safe next steps
-1. Choose a PostgreSQL provider and create an empty database (an adult account holder may need to complete provider registration).
-2. Keep the database connection string private. Never paste it into chat, commit it to GitHub, or put it in frontend JavaScript.
-3. Migrate the server database layer to PostgreSQL and test registration, login, donor, request and hospital operations.
-4. Deploy the Node.js server on a host that supports a persistent application and secure environment variables.
-5. Use test-only records. This academic demo is not approved for real patient or donor information.
+## Neon
+Use the project's `production` branch and the `neondb` database. Keep connection pooling enabled. Use the pooled connection string as the server's `DATABASE_URL`. The application creates its tables when it starts.
 
-Netlify is primarily a frontend hosting platform; it is not the same thing as a PostgreSQL database. GitHub Pages and static hosting cannot run this Express server by themselves.
+## Verification
+GitHub Actions runs PostgreSQL 16 as a temporary test service and checks that the application starts and its health endpoint responds. This verifies database connectivity and schema initialization in CI; configure the private Neon URL separately on the actual hosting service.
+
+## Safety and project limitations
+Use synthetic test records only. This is an academic demonstration, not a clinical blood-bank or emergency dispatch system. Donor eligibility, compatibility, testing and cross-matching must be verified by qualified healthcare professionals. The application does not send SMS, email or push alerts, verify hospitals, guarantee donor availability or arrange transfusions.
