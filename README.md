@@ -1,48 +1,39 @@
 # BloodLink – Blood Donation & Emergency Response System
 
-A web-based project focused on blood donation awareness, donor search, and emergency response.
-
-## About
-
-BloodLink is a project developed to make blood donation information and emergency-related resources easier to access through a simple web interface.
-
-The website brings together donor-related features and emergency request sections in one place. The aim is to make the process of finding relevant information easier and to explore how technology can support blood donation and emergency coordination.
+Full-stack academic project for managing donor records, blood requests, hospital contacts and preliminary donor matching.
 
 ## Features
+- Administrator registration and sign-in (bcrypt password hashing and server-side sessions).
+- Donor records: add, list, update availability and delete.
+- Blood requests: create, list and update request status.
+- Hospital directory: add, list and delete.
+- Preliminary donor matching by blood group and area.
+- Dashboard counts backed by SQLite.
 
-- **Blood Donation:** Information related to blood donation.
-- **Donor Search:** An interface for exploring blood donor details.
-- **Emergency Requests:** A section designed for blood-related emergency requests.
-- **Admin Dashboard:** An interface for viewing and managing project information.
-- **Simple Interface:** A user-friendly layout for navigating the website.
+## Technology
+HTML, CSS, JavaScript, Node.js, Express and SQLite.
 
-## Technologies Used
+## Run locally
+1. Install Node.js 20 or later.
+2. Clone or download this repository.
+3. Open a terminal in the repository folder and run `npm install`.
+4. Copy `.env.example` to `.env`; set `SESSION_SECRET` to a long random value.
+5. Run `npm start`.
+6. Open http://localhost:3000 and create an administrator account.
 
-- HTML
-- CSS
-- JavaScript
+SQLite files are created under `data/`. Keep environment secrets and database files private. Do not commit real personal or medical data.
 
-## Getting Started
+## Project files
+The original presentation, report, diagrams and standalone prototype remain in the repository:
+- `Blood Donation Presentation.pptx`
+- `Blood Donation Report.docx`
+- `DIAGRAMS.docx`
+- `Blood Donation.html`
 
-To run the project locally:
+The new full-stack application uses `server.js`, `src/database.js` and `public/index.html`.
 
-1. Clone or download this repository.
-2. Extract the project files if downloaded as a ZIP.
-3. Open the project folder.
-4. Open the main HTML file in a web browser.
+## Important limitations
+This is an academic demonstration, not a clinical blood-bank or emergency dispatch system. Matching is only a preliminary software filter. Qualified healthcare professionals must verify donor eligibility, compatibility, testing and cross-matching. The app does not send SMS, email or push alerts, verify hospitals, guarantee donor availability or arrange transfusions. Do not use real patient or donor data in an unreviewed student deployment.
 
-No additional setup is required for the front-end prototype.
-
-## Project Structure
-
-The repository includes the website source code and supporting project documentation, including the report, presentation, and diagrams.
-
-## Future Improvements
-
-- Add database support for storing donor information.
-- Implement secure user authentication.
-- Improve donor search and request management.
-- Add notifications for emergency requests.
-- Introduce verification procedures for donor and hospital information.
-
-
+## Deployment
+Use a Node.js hosting service with persistent disk storage. Configure HTTPS, `NODE_ENV=production`, a strong `SESSION_SECRET`, persistent storage and appropriate backups. Review privacy and security requirements before any real-world use. GitHub Pages alone cannot run this Express backend.
