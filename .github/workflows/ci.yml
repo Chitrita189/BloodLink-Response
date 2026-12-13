@@ -38,16 +38,20 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Start server and check health endpoint
+      - name: Start server and run API integration tests
         run: |
           npm start > server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for attempt in {1..30}; do
             if curl --fail http://127.0.0.1:3000/api/health; then
-              exit 0
+              npm run test:integration
+              exit $?
             fi
             sleep 2
           done
           cat server.log
           exit 1
+      - name: Show server logs on failure
+        if: failure()
+        run: cat server.log
