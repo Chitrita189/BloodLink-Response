@@ -8,9 +8,27 @@ on:
   workflow_dispatch:
 
 jobs:
-  install-and-smoke-test:
+  postgres-integration-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bloodlink
+          POSTGRES_PASSWORD: bloodlink-test-password
+          POSTGRES_DB: bloodlink_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bloodlink -d bloodlink_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://bloodlink:bloodlink-test-password@localhost:5432/bloodlink_test
+      SESSION_SECRET: ci-test-secret-with-at-least-32-characters
+      NODE_ENV: test
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -22,7 +40,7 @@ jobs:
         run: npm install
       - name: Start server and check health endpoint
         run: |
-          SESSION_SECRET="ci-test-secret-with-at-least-32-characters" NODE_ENV=test npm start > server.log 2>&1 &
+          npm start > server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for attempt in {1..30}; do
