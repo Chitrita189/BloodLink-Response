@@ -125,7 +125,7 @@ app.get("/api/matches",asyncRoute(async(req,res)=>{
   const group=clean(req.query.blood_group),area=clean(req.query.area);
   if(!validGroup(group))return res.status(400).json({error:"Choose a valid blood group."});
   const r=await pool.query("SELECT id,name,blood_group,area,availability,last_donation FROM donors WHERE user_id=$1 AND availability='Available' AND blood_group = ANY($2::varchar[]) ORDER BY CASE WHEN blood_group=$3 THEN 0 ELSE 1 END,id DESC",[req.session.user.id,compatibility[group],group]);
-  const matches=r.rows.filter(d=>!d.last_donation||(Date.now()-new Date(d.last_donation).getTime())/86400000>=90).filter(d=>!area||d.area.toLowerCase().includes(area.toLowerCase()));
+  const matches=r.rows.filter(d=>!area||d.area.toLowerCase().includes(area.toLowerCase()));
   res.json({matches,notice:"Preliminary software matching only. Blood group compatibility, donor eligibility and cross-matching must be confirmed by qualified healthcare professionals."});
 }));
 
