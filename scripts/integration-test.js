@@ -30,9 +30,9 @@ async function main() {
     "Strict same-origin Content Security Policy must be enabled.");
   assert(pageHtml.includes('href="/styles.css"') && pageHtml.includes('src="/app.js"'),
     "Dashboard must load external CSS and JavaScript.");
-  assert(!/<script(?![^>]*\\bsrc=)[^>]*>/i.test(pageHtml) && !/<style\\b/i.test(pageHtml),
+  assert(!/<script(?![^>]*\bsrc=)[^>]*>/i.test(pageHtml) && !/<style\b/i.test(pageHtml),
     "Dashboard must not contain inline script or style blocks.");
-  assert(!/\\son[a-z]+\\s*=/i.test(pageHtml) && !/\\sstyle\\s*=/i.test(pageHtml),
+  assert(!/\son[a-z]+\s*=/i.test(pageHtml) && !/\sstyle\s*=/i.test(pageHtml),
     "Dashboard must not contain inline event handlers or style attributes.");
   const [stylesheet, script] = await Promise.all([
     fetch(BASE_URL + "/styles.css"),
