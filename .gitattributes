@@ -1,2 +1,2 @@
-# Ensure the application's JavaScript source is included in GitHub language statistics.
-*.js linguist-language=JavaScript linguist-detectable=true
+# Classify JavaScript source files correctly in GitHub language statistics.
+*.js linguist-language=JavaScript
