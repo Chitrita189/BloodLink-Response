@@ -32,7 +32,7 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHea
 const clean = value => String(value ?? "").trim();
 const validGroup = value => ["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(value);
 const parseRecordId = value => { const id = Number(value); return Number.isSafeInteger(id) && id > 0 ? id : null; };
-const validDate = value => { if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false; const date = new Date(`${value}T00:00:00Z`); return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
+const validDate = value => { if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false; const date = new Date(`${value}T00:00:00Z`); return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
 const asyncRoute = fn => (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next);
 function requireAuth(req,res,next) {
   if (!req.session.user) return res.status(401).json({ error: "Please sign in." });
