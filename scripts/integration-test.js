@@ -22,6 +22,21 @@ async function api(path, options = {}) {
 }
 
 async function main() {
+  const page = await fetch(BASE_URL + "/");
+  const pageHtml = await page.text();
+  const csp = page.headers.get("content-security-policy") || "";
+  assert(page.status === 200, "Dashboard page must load.");
+  assert(csp.includes("default-src 'self'") && csp.includes("script-src 'self'") && csp.includes("style-src 'self'"),
+    "Strict same-origin Content Security Policy must be enabled.");
+  assert(pageHtml.includes('href="/styles.css"') && pageHtml.includes('src="/app.js"'),
+    "Dashboard must load external CSS and JavaScript.");
+  const [stylesheet, script] = await Promise.all([
+    fetch(BASE_URL + "/styles.css"),
+    fetch(BASE_URL + "/app.js")
+  ]);
+  assert(stylesheet.status === 200 && script.status === 200,
+    "External CSS and JavaScript assets must be served successfully.");
+
   const unauthenticated = await api("/api/donors");
   assert(unauthenticated.status === 401, "Protected donor endpoint must reject signed-out users.");
 
