@@ -30,6 +30,10 @@ async function main() {
     "Strict same-origin Content Security Policy must be enabled.");
   assert(pageHtml.includes('href="/styles.css"') && pageHtml.includes('src="/app.js"'),
     "Dashboard must load external CSS and JavaScript.");
+  assert(!/<script(?![^>]*\\bsrc=)[^>]*>/i.test(pageHtml) && !/<style\\b/i.test(pageHtml),
+    "Dashboard must not contain inline script or style blocks.");
+  assert(!/\\son[a-z]+\\s*=/i.test(pageHtml) && !/\\sstyle\\s*=/i.test(pageHtml),
+    "Dashboard must not contain inline event handlers or style attributes.");
   const [stylesheet, script] = await Promise.all([
     fetch(BASE_URL + "/styles.css"),
     fetch(BASE_URL + "/app.js")
@@ -127,6 +131,29 @@ async function main() {
   const hospitals = await api("/api/hospitals");
   assert(hospitals.status === 200 && hospitals.data.some(item => String(item.id) === String(hospital.data.id)),
     "Created hospital was not returned by hospital list.");
+
+  // Verify that a separate account cannot see another user's records.
+  await api("/api/auth/logout", { method: "POST" });
+  const secondEmail = `ci-isolation-${Date.now()}@example.test`;
+  const secondAccount = await api("/api/auth/register", {
+    method: "POST",
+    body: { name: "Isolation Test User", email: secondEmail, password: "Test-password-2026!" }
+  });
+  assert(secondAccount.status === 201, "Second test account registration failed.");
+  for (const [endpoint, label] of [
+    ["/api/donors", "donors"],
+    ["/api/requests", "blood requests"],
+    ["/api/hospitals", "hospitals"]
+  ]) {
+    const isolated = await api(endpoint);
+    assert(isolated.status === 200 && isolated.data.length === 0,
+      `A second account must not see the first account's ${label}.`);
+  }
+  await api("/api/auth/logout", { method: "POST" });
+  const restoreFirstAccount = await api("/api/auth/login", {
+    method: "POST", body: { email, password: "Test-password-2026!" }
+  });
+  assert(restoreFirstAccount.status === 200, "Could not restore the first test account after isolation checks.");
 
   for (const [path, id, label] of [
     ["/api/hospitals/", hospital.data.id, "Hospital"],
