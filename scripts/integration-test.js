@@ -57,6 +57,13 @@ async function main() {
   });
   assert(invalidDate.status === 400, "Donor creation must reject an impossible calendar date.");
 
+  const crossSiteWrite = await api("/api/donors", {
+    method: "POST",
+    headers: { origin: "https://untrusted.example", "sec-fetch-site": "cross-site" },
+    body: { name: "Blocked Donor", blood_group: "O-", area: "Chennai" }
+  });
+  assert(crossSiteWrite.status === 403, "Cross-site write requests must be blocked.");
+
   const donor = await api("/api/donors", {
     method: "POST",
     body: { name: "Test Donor", blood_group: "O-", area: "Chennai", availability: "Available" }
