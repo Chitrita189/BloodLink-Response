@@ -1,8 +1,8 @@
 # Keep the application's real source files visible to GitHub Linguist.
-public/index.html linguist-language=HTML -linguist-generated -linguist-vendored -linguist-documentation
-public/styles.css linguist-language=CSS -linguist-generated -linguist-vendored -linguist-documentation
-public/app.js linguist-language=JavaScript -linguist-generated -linguist-vendored -linguist-documentation
-server.js linguist-language=JavaScript -linguist-generated -linguist-vendored -linguist-documentation
-src/database.js linguist-language=JavaScript -linguist-generated -linguist-vendored -linguist-documentation
-scripts/integration-test.js linguist-language=JavaScript -linguist-generated -linguist-vendored -linguist-documentation
+public/index.html linguist-language=HTML linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
+public/styles.css linguist-language=CSS linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
+public/app.js linguist-language=JavaScript linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
+server.js linguist-language=JavaScript linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
+src/database.js linguist-language=JavaScript linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
+scripts/integration-test.js linguist-language=JavaScript linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
 database/schema.postgres.sql linguist-language=SQL linguist-detectable -linguist-generated -linguist-vendored -linguist-documentation
