@@ -5,7 +5,7 @@ Full-stack academic project for managing donor records, blood requests, hospital
 ## Features
 - Administrator registration and sign-in with bcrypt password hashing and PostgreSQL-backed sessions.
 - Donor records: add, list, update availability and delete.
-- Blood requests: create, list and update request status.
+- Blood requests: create, list, update request status and delete.
 - Hospital directory: add, list and delete.
 - Preliminary donor matching by blood group and area.
 - Dashboard counts backed by PostgreSQL.
@@ -31,7 +31,7 @@ The original presentation, report, diagrams and standalone prototype remain in t
 - `DIAGRAMS.docx`
 - `Blood Donation.html`
 
-The full-stack application uses `server.js`, `src/database.js` and `public/index.html`.
+The full-stack application uses `server.js`, `src/database.js`, `public/index.html`, `public/styles.css` and `public/app.js`.
 
 ## Important limitations
 This is an academic demonstration, not a clinical blood-bank or emergency dispatch system. Matching is only a preliminary software filter. Qualified healthcare professionals must verify donor eligibility, compatibility, testing and cross-matching. The app does not send SMS, email or push alerts, verify hospitals, guarantee donor availability or arrange transfusions. Do not use real patient or donor data.
