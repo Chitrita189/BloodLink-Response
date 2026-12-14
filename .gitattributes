@@ -1,5 +1,8 @@
-# Keep real application source files visible in GitHub's language breakdown.
-*.html linguist-language=HTML linguist-detectable=true
-*.css linguist-language=CSS linguist-detectable=true
-*.js linguist-language=JavaScript linguist-detectable=true
-*.sql linguist-language=SQL linguist-detectable=true
+# Explicit language classification for the real application source files.
+public/index.html linguist-language=HTML linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+public/styles.css linguist-language=CSS linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+public/app.js linguist-language=JavaScript linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+server.js linguist-language=JavaScript linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+src/database.js linguist-language=JavaScript linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+scripts/integration-test.js linguist-language=JavaScript linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
+database/schema.postgres.sql linguist-language=SQL linguist-detectable=true -linguist-generated -linguist-vendored -linguist-documentation
