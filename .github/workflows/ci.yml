@@ -1,0 +1,57 @@
+name: BloodLink CI
+
+on:
+  push:
+    branches: [full-stack-development]
+  pull_request:
+    branches: [full-stack-development]
+  workflow_dispatch:
+
+jobs:
+  postgres-integration-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: bloodlink
+          POSTGRES_PASSWORD: bloodlink-test-password
+          POSTGRES_DB: bloodlink_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bloodlink -d bloodlink_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgres://bloodlink:bloodlink-test-password@localhost:5432/bloodlink_test
+      SESSION_SECRET: ci-test-secret-with-at-least-32-characters
+      NODE_ENV: test
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Start server and run API integration tests
+        run: |
+          npm start > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail http://127.0.0.1:3000/api/health; then
+              npm run test:integration
+              exit $?
+            fi
+            sleep 2
+          done
+          cat server.log
+          exit 1
+      - name: Show server logs on failure
+        if: failure()
+        run: cat server.log
