@@ -28,6 +28,25 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 8 * 60 * 60 * 1000 }
 }));
 
+
+function protectAgainstCrossSiteWrites(req,res,next) {
+  if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
+  const fetchSite = req.get("sec-fetch-site");
+  if (fetchSite === "cross-site") return res.status(403).json({ error: "Cross-site requests are not allowed." });
+  const origin = req.get("origin");
+  if (origin) {
+    try {
+      if (new URL(origin).host !== req.get("host")) {
+        return res.status(403).json({ error: "Request origin is not allowed." });
+      }
+    } catch {
+      return res.status(403).json({ error: "Invalid request origin." });
+    }
+  }
+  next();
+}
+app.use("/api", protectAgainstCrossSiteWrites);
+
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
 const clean = value => String(value ?? "").trim();
 const validGroup = value => ["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(value);
