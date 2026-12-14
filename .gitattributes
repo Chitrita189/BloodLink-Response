@@ -1,2 +1,5 @@
-# Classify JavaScript source files correctly in GitHub language statistics.
+# Keep JavaScript source classified correctly in GitHub language statistics.
 *.js linguist-language=JavaScript
+
+# The standalone HTML prototype is archived and is not part of the deployed app.
+Blood\ Donation.html linguist-documentation
