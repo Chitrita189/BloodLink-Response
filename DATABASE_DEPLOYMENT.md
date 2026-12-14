@@ -5,7 +5,7 @@ The application now uses PostgreSQL through the `pg` driver. On startup it appli
 
 ## Configure the application
 Set these environment variables in the Node.js hosting service:
-- `DATABASE_URL`: the Neon PostgreSQL connection string. Keep it private and use the pooled connection string from Neon.
+- `DATABASE_URL`: the Neon PostgreSQL connection string. Keep it private and use the pooled connection string from Neon with certificate verification enabled (for example, `sslmode=verify-full`).
 - `SESSION_SECRET`: a random secret of at least 32 characters.
 - `NODE_ENV`: `production`.
 - `PORT`: supplied by the hosting service when applicable.
