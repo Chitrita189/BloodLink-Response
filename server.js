@@ -47,6 +47,19 @@ function protectAgainstCrossSiteWrites(req,res,next) {
 }
 app.use("/api", protectAgainstCrossSiteWrites);
 
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many requests. Please try again later." }
+});
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+app.use("/api", apiLimiter);
+
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
 const clean = value => String(value ?? "").trim();
 const validGroup = value => ["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(value);
