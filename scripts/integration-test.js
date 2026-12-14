@@ -39,6 +39,24 @@ async function main() {
   const dashboard = await api("/api/dashboard");
   assert(dashboard.status === 200 && dashboard.data.donors === 0, "Dashboard did not return the initial database counts.");
 
+  // Invalid record IDs must be rejected before any database operation.
+  for (const [path, options, label] of [
+    ["/api/donors/not-an-id", { method: "PATCH", body: { availability: "Available" } }, "Donor update"],
+    ["/api/donors/1.5", { method: "DELETE" }, "Donor delete"],
+    ["/api/requests/not-an-id/status", { method: "PATCH", body: { status: "Verified" } }, "Request status update"],
+    ["/api/requests/0", { method: "DELETE" }, "Request delete"],
+    ["/api/hospitals/999999999999999999999", { method: "DELETE" }, "Hospital delete"]
+  ]) {
+    const invalid = await api(path, options);
+    assert(invalid.status === 400, `${label} must reject an invalid record ID.`);
+  }
+
+  const invalidDate = await api("/api/donors", {
+    method: "POST",
+    body: { name: "Invalid Date Donor", blood_group: "O-", area: "Chennai", last_donation: "2026-02-30" }
+  });
+  assert(invalidDate.status === 400, "Donor creation must reject an impossible calendar date.");
+
   const donor = await api("/api/donors", {
     method: "POST",
     body: { name: "Test Donor", blood_group: "O-", area: "Chennai", availability: "Available" }
