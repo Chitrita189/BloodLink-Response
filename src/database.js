@@ -6,9 +6,11 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is required. Set it to your PostgreSQL connection string.");
 }
 
+const connectionString = process.env.DATABASE_URL.replace(/([?&]sslmode=)require(?=(&|$))/i, "$1verify-full");
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: process.env.DATABASE_URL.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
+  connectionString,
+  ssl: connectionString.includes("neon.tech") ? { rejectUnauthorized: true } : undefined,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000
