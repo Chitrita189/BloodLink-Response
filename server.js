@@ -15,7 +15,24 @@ if (process.env.NODE_ENV === "production" && (!process.env.SESSION_SECRET || pro
   throw new Error("Set SESSION_SECRET to a random value of at least 32 characters in production.");
 }
 app.disable("x-powered-by");
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      baseUri: ["'self'"],
+      connectSrc: ["'self'"],
+      fontSrc: ["'self'", "data:"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      imgSrc: ["'self'", "data:"],
+      objectSrc: ["'none'"],
+      scriptSrc: ["'self'"],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: ["'self'"],
+      styleSrcAttr: ["'none'"]
+    }
+  }
+}));
 app.use(express.json({ limit: "20kb" }));
 app.use(express.urlencoded({ extended: false }));
 app.set("trust proxy", 1);
