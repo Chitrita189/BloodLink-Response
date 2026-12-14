@@ -37,7 +37,7 @@ function requireAuth(req,res,next) {
   next();
 }
 
-app.get("/api/health", (req,res) => res.json({ status:"ok", app:"BloodLink Response", database:"postgresql" }));
+app.get("/api/health", asyncRoute(async (req,res) => { await pool.query("SELECT 1"); res.json({ status:"ok", app:"BloodLink Response", database:"connected" }); }));
 
 app.post("/api/auth/register", authLimiter, asyncRoute(async (req,res) => {
   const name=clean(req.body.name), email=clean(req.body.email).toLowerCase(), password=String(req.body.password || "");
@@ -46,8 +46,11 @@ app.post("/api/auth/register", authLimiter, asyncRoute(async (req,res) => {
   const hash=await bcrypt.hash(password,12);
   try {
     const result=await pool.query("INSERT INTO users(name,email,password_hash) VALUES($1,$2,$3) RETURNING id,name,email",[name,email,hash]);
-    req.session.user={id:result.rows[0].id,name,email};
-    res.status(201).json({user:req.session.user});
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({error:"Could not start session."});
+      req.session.user={id:result.rows[0].id,name,email};
+      res.status(201).json({user:req.session.user});
+    });
   } catch(e) { if(e.code==="23505") return res.status(409).json({error:"An account with this email already exists."}); throw e; }
 }));
 
