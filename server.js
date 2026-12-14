@@ -31,6 +31,8 @@ app.use(session({
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 15, standardHeaders: true, legacyHeaders: false });
 const clean = value => String(value ?? "").trim();
 const validGroup = value => ["A+","A-","B+","B-","AB+","AB-","O+","O-"].includes(value);
+const parseRecordId = value => { const id = Number(value); return Number.isSafeInteger(id) && id > 0 ? id : null; };
+const validDate = value => { if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false; const date = new Date(`${value}T00:00:00Z`); return !Number.isNaN(date.getTime()) && date.toISOString().slice(0,10) === value; };
 const asyncRoute = fn => (req,res,next) => Promise.resolve(fn(req,res,next)).catch(next);
 function requireAuth(req,res,next) {
   if (!req.session.user) return res.status(401).json({ error: "Please sign in." });
@@ -80,17 +82,18 @@ app.get("/api/donors",asyncRoute(async(req,res)=>{
 }));
 app.post("/api/donors",asyncRoute(async(req,res)=>{
   const b=req.body,name=clean(b.name),group=clean(b.blood_group),area=clean(b.area),availability=b.availability==="Unavailable"?"Unavailable":"Available",last=clean(b.last_donation)||null;
-  if(name.length<2||name.length>80||!validGroup(group)||!area||area.length>100)return res.status(400).json({error:"Enter a valid name, blood group and area."});
+  if(name.length<2||name.length>80||!validGroup(group)||!area||area.length>100||(last&&!validDate(last)))return res.status(400).json({error:"Enter valid donor details and a valid last donation date."});
   const r=await pool.query("INSERT INTO donors(user_id,name,blood_group,area,availability,last_donation) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",[req.session.user.id,name,group,area,availability,last]);res.status(201).json({id:r.rows[0].id});
 }));
 app.patch("/api/donors/:id",asyncRoute(async(req,res)=>{
-  const id=Number(req.params.id),availability=req.body.availability;
-  if(!Number.isInteger(id)||!["Available","Unavailable"].includes(availability))return res.status(400).json({error:"Invalid donor update."});
+  const id=parseRecordId(req.params.id),availability=req.body.availability;
+  if(!id||!["Available","Unavailable"].includes(availability))return res.status(400).json({error:"Invalid donor update."});
   const r=await pool.query("UPDATE donors SET availability=$1 WHERE id=$2 AND user_id=$3",[availability,id,req.session.user.id]);
   if(!r.rowCount)return res.status(404).json({error:"Donor not found."});res.json({ok:true});
 }));
 app.delete("/api/donors/:id",asyncRoute(async(req,res)=>{
-  const r=await pool.query("DELETE FROM donors WHERE id=$1 AND user_id=$2",[Number(req.params.id),req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Donor not found."});res.json({ok:true});
+  const id=parseRecordId(req.params.id);if(!id)return res.status(400).json({error:"Invalid donor ID."});
+  const r=await pool.query("DELETE FROM donors WHERE id=$1 AND user_id=$2",[id,req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Donor not found."});res.json({ok:true});
 }));
 
 app.get("/api/requests",asyncRoute(async(req,res)=>{
@@ -104,11 +107,13 @@ app.post("/api/requests",asyncRoute(async(req,res)=>{
 app.patch("/api/requests/:id/status",asyncRoute(async(req,res)=>{
   const allowed=["Searching","Verified","Donors contacted","Donor confirmed","Resolved"],status=clean(req.body.status);
   if(!allowed.includes(status))return res.status(400).json({error:"Invalid request status."});
-  const r=await pool.query("UPDATE blood_requests SET status=$1 WHERE id=$2 AND user_id=$3",[status,Number(req.params.id),req.session.user.id]);
+  const id=parseRecordId(req.params.id);if(!id)return res.status(400).json({error:"Invalid request ID."});
+  const r=await pool.query("UPDATE blood_requests SET status=$1 WHERE id=$2 AND user_id=$3",[status,id,req.session.user.id]);
   if(!r.rowCount)return res.status(404).json({error:"Request not found."});res.json({ok:true});
 }));
 app.delete("/api/requests/:id",asyncRoute(async(req,res)=>{
-  const r=await pool.query("DELETE FROM blood_requests WHERE id=$1 AND user_id=$2",[Number(req.params.id),req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Request not found."});res.json({ok:true});
+  const id=parseRecordId(req.params.id);if(!id)return res.status(400).json({error:"Invalid request ID."});
+  const r=await pool.query("DELETE FROM blood_requests WHERE id=$1 AND user_id=$2",[id,req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Request not found."});res.json({ok:true});
 }));
 
 app.get("/api/hospitals",asyncRoute(async(req,res)=>{
@@ -120,7 +125,8 @@ app.post("/api/hospitals",asyncRoute(async(req,res)=>{
   const r=await pool.query("INSERT INTO hospitals(user_id,name,area,contact) VALUES($1,$2,$3,$4) RETURNING id",[req.session.user.id,name,area,contact]);res.status(201).json({id:r.rows[0].id});
 }));
 app.delete("/api/hospitals/:id",asyncRoute(async(req,res)=>{
-  const r=await pool.query("DELETE FROM hospitals WHERE id=$1 AND user_id=$2",[Number(req.params.id),req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Hospital not found."});res.json({ok:true});
+  const id=parseRecordId(req.params.id);if(!id)return res.status(400).json({error:"Invalid hospital ID."});
+  const r=await pool.query("DELETE FROM hospitals WHERE id=$1 AND user_id=$2",[id,req.session.user.id]);if(!r.rowCount)return res.status(404).json({error:"Hospital not found."});res.json({ok:true});
 }));
 
 const compatibility={"A+":["A+","A-","O+","O-"],"A-":["A-","O-"],"B+":["B+","B-","O+","O-"],"B-":["B-","O-"],"AB+":["A+","A-","B+","B-","AB+","AB-","O+","O-"],"AB-":["A-","B-","AB-","O-"],"O+":["O+","O-"],"O-":["O-"]};
