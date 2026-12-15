@@ -83,6 +83,18 @@ async function main() {
   });
   assert(crossSiteWrite.status === 403, "Cross-site write requests must be blocked.");
 
+  const invalidAvailability = await api("/api/donors", {
+    method: "POST",
+    body: { name: "Invalid Availability", blood_group: "O-", area: "Chennai", availability: "Maybe" }
+  });
+  assert(invalidAvailability.status === 400, "Donor creation must reject an unsupported availability value.");
+
+  const invalidPriority = await api("/api/requests", {
+    method: "POST",
+    body: { patient: "Invalid Priority", hospital: "Test Hospital", blood_group: "O+", units: 1, area: "Chennai", priority: "Whenever" }
+  });
+  assert(invalidPriority.status === 400, "Blood request creation must reject an unsupported priority value.");
+
   const donor = await api("/api/donors", {
     method: "POST",
     body: { name: "Test Donor", blood_group: "O-", area: "Chennai", availability: "Available" }
