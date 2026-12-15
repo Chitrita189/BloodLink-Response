@@ -2,9 +2,9 @@ name: BloodLink CI
 
 on:
   push:
-    branches: [full-stack-development]
+    branches: [main, full-stack-development]
   pull_request:
-    branches: [full-stack-development]
+    branches: [main, full-stack-development]
   workflow_dispatch:
 
 jobs:
