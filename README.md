@@ -1,101 +1,137 @@
-# BloodLink Response
+# 🩸 BloodLink Response
+### Blood Donation & Emergency Response Management System
 
-A full-stack academic project for managing blood donors, blood requests, hospital records and preliminary donor matching.
+<p align="center">
+  A student-built web application for organising blood donors, blood requests and hospital information in one place.
+</p>
 
-**Live application:** https://bloodlink-response-v8hl.onrender.com
+<p align="center">
+  <a href="https://bloodlink-response-v8hl.onrender.com">Live Demo</a> ·
+  <a href="https://github.com/Chitrita189/BloodLink-Response">Source Code</a>
+</p>
 
-## Overview
+---
 
-BloodLink helps an administrator organise donor information and blood requests in one place. Users can register, sign in, manage records and search for preliminary donor matches by blood group and area.
+## ✨ About the Project
 
-## Features
+Finding suitable blood donors quickly can be difficult when information is scattered. **BloodLink Response** is an academic full-stack project that brings donor records, blood requests and hospital details together in a single web application.
 
-- User registration and sign-in with hashed passwords and database-backed sessions.
-- Donor management: blood group, area and availability.
-- Blood request management: hospital, required units, priority and status.
-- Hospital directory.
-- Preliminary donor matching by blood group and area.
-- Dashboard summaries backed by PostgreSQL.
-- Account-level data separation.
+Users can create an account, manage records and view preliminary donor matches based on blood group and area.
 
-## Technology
+## 🚀 Features
 
-| Area | Technologies |
+- **Account access** – user registration and sign-in.
+- **Donor management** – add, view, update availability and remove donor records.
+- **Blood requests** – record required blood group, units, hospital, area and request status.
+- **Hospital directory** – maintain hospital information.
+- **Donor search** – find preliminary matches using blood group and area.
+- **Dashboard** – view summaries of donors, requests and hospitals.
+- **Data storage** – persist application records in PostgreSQL.
+
+## 🧰 Technology Stack
+
+| Layer | Tools |
 | --- | --- |
-| Front end | HTML, CSS, JavaScript |
-| Back end | Node.js, Express |
-| Database | PostgreSQL (Neon) |
-| Security | Helmet, bcrypt, secure sessions, rate limiting |
-| Testing | Node.js integration tests, GitHub Actions |
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | Node.js, Express.js |
+| Database | PostgreSQL, Neon |
+| Authentication | Express sessions, bcrypt |
+| Security | Helmet, rate limiting, secure cookies |
 | Hosting | Render |
+| Testing | Node.js integration tests, GitHub Actions |
 
-## Project structure
+## 🗂️ Repository Structure
 
 ```text
 BloodLink-Response/
-├── public/                 # HTML, CSS and browser JavaScript
-├── src/                    # Database connection
-├── database/               # PostgreSQL schema
-├── scripts/                # Integration tests
-├── .github/workflows/      # Automated test workflow
-├── server.js               # Express server and API routes
-├── package.json            # Dependencies and npm scripts
-├── render.yaml             # Render deployment configuration
-├── .env.example            # Environment variable template
-├── README.md
-├── SECURITY.md
-├── DATABASE_DEPLOYMENT.md
-├── Blood Donation Report.docx
-├── Blood Donation Presentation.pptx
-└── DIAGRAMS.docx
+├── frontend/                 # HTML, CSS and browser JavaScript
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+├── backend/                  # Express application and database connection
+│   ├── server.js
+│   └── src/
+│       └── database.js
+├── database/                 # PostgreSQL schema
+│   └── schema.postgres.sql
+├── tests/                    # API integration tests
+│   └── integration-test.js
+├── documents/                # Project submission and technical documents
+│   ├── project-report.docx
+│   ├── project-presentation.pptx
+│   ├── diagrams.docx
+│   ├── DATABASE_DEPLOYMENT.md
+│   └── SECURITY.md
+├── .github/workflows/        # Continuous integration
+├── .env.example              # Environment variable template
+├── package.json
+├── render.yaml
+└── README.md
 ```
 
-## Run locally
+## ⚙️ Run Locally
 
-**Requirements:** Node.js 20 or later and a PostgreSQL database.
+### Prerequisites
+- Node.js 20 or later
+- A PostgreSQL database
 
-1. Clone the repository and open its folder in a terminal.
+### Setup
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/Chitrita189/BloodLink-Response.git
+   cd BloodLink-Response
+   ```
+
 2. Install dependencies:
-
    ```bash
    npm install
    ```
 
-3. Copy `.env.example` to `.env`.
-4. Set `DATABASE_URL` to your PostgreSQL connection string.
-5. Set `SESSION_SECRET` to a long, random secret of at least 32 characters.
-6. Start the server:
+3. Copy `.env.example` to `.env` and configure:
+   - `DATABASE_URL` – your PostgreSQL connection string.
+   - `SESSION_SECRET` – a random secret of at least 32 characters.
+   - `NODE_ENV` – use `development` locally.
 
+4. Start the application:
    ```bash
    npm start
    ```
 
-7. Open http://localhost:3000 and register an account.
+5. Open [http://localhost:3000](http://localhost:3000) in your browser and register an account.
 
-The database schema is initialized when the server starts. Never commit the real `.env` file or use real patient or donor information in this academic demo.
+### Run Integration Tests
 
-## Run integration tests
-
-With a test PostgreSQL database configured and the application running:
+Configure a test PostgreSQL database and start the application, then run:
 
 ```bash
 npm run test:integration
 ```
 
-GitHub Actions also runs the integration tests against PostgreSQL.
+GitHub Actions also runs the integration test workflow against a temporary PostgreSQL service.
 
-## Project documents
+## 📚 Project Documents
 
-- [Project report](Blood%20Donation%20Report.docx)
-- [Project presentation](Blood%20Donation%20Presentation.pptx)
-- [Project diagrams](DIAGRAMS.docx)
-- [Database and deployment guide](DATABASE_DEPLOYMENT.md)
-- [Security notes](SECURITY.md)
+- [Project Report](documents/project-report.docx)
+- [Project Presentation](documents/project-presentation.pptx)
+- [UML & DFD Diagrams](documents/diagrams.docx)
+- [Database & Deployment Guide](documents/DATABASE_DEPLOYMENT.md)
+- [Security Notes](documents/SECURITY.md)
 
-## Important scope and safety note
+## 🌐 Deployment
 
-This is a student project and a software demonstration, **not** a clinical blood-bank, medical decision-support or emergency-dispatch service. Matching is only a preliminary filter. Healthcare professionals must independently verify donor eligibility, blood compatibility, required testing and cross-matching. The application does not send SMS, email or push notifications, verify hospital details, guarantee donor availability or arrange transfusions. Use synthetic data only.
+The application is configured for deployment on Render and uses PostgreSQL for persistent data. The live demo is available at:
 
-## Deployment
+**https://bloodlink-response-v8hl.onrender.com**
 
-The application is configured for Render and PostgreSQL. Set the required environment variables in the hosting dashboard and keep HTTPS enabled. GitHub Pages cannot host the Node.js backend.
+Deployment requires the environment variables described above. Keep credentials in the hosting provider's environment settings; never commit a real `.env` file.
+
+## ⚠️ Important Notice
+
+BloodLink Response is an **academic software demonstration**, not a clinical blood-bank, medical decision-support or emergency-dispatch service. Donor matching is preliminary only. Qualified healthcare professionals must independently verify donor eligibility, blood compatibility, required testing and cross-matching. The application does not verify hospitals, guarantee donor availability, arrange transfusions or send SMS, email or push notifications. Use synthetic data only.
+
+---
+
+<p align="center">
+  Built as a learning project to explore web development, backend APIs, database integration and software project organisation.
+</p>

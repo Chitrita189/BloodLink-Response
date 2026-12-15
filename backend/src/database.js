@@ -17,7 +17,7 @@ const pool = new Pool({
 });
 
 async function initializeDatabase() {
-  const schema = fs.readFileSync(path.join(__dirname, "..", "database", "schema.postgres.sql"), "utf8");
+  const schema = fs.readFileSync(path.join(__dirname, "..", "..", "database", "schema.postgres.sql"), "utf8");
   await pool.query(schema);
 }
 
