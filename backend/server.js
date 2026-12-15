@@ -187,8 +187,8 @@ app.get("/api/matches",asyncRoute(async(req,res)=>{
   res.json({matches,notice:"Preliminary software matching only. Blood group compatibility, donor eligibility and cross-matching must be confirmed by qualified healthcare professionals."});
 }));
 
-app.use(express.static(path.join(__dirname,"public")));
-app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
+app.use(express.static(path.join(__dirname,"..","frontend")));
+app.get("*",(req,res)=>res.sendFile(path.join(__dirname,"..","frontend","index.html")));
 app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:"An unexpected server error occurred."});});
 
 async function start() {
