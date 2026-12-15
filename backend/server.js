@@ -92,7 +92,7 @@ app.get("/api/health", asyncRoute(async (req,res) => { await pool.query("SELECT 
 
 app.post("/api/auth/register", authLimiter, asyncRoute(async (req,res) => {
   const name=clean(req.body.name), email=clean(req.body.email).toLowerCase(), password=String(req.body.password || "");
-  if (name.length<2 || name.length>80 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length<10 || password.length>100)
+  if (name.length<2 || name.length>80 || email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length<10 || password.length>100)
     return res.status(400).json({error:"Enter a valid name and email. Password must be 10–100 characters."});
   const hash=await bcrypt.hash(password,12);
   try {
@@ -130,8 +130,8 @@ app.get("/api/donors",asyncRoute(async(req,res)=>{
   const r=await pool.query("SELECT id,name,blood_group,area,availability,last_donation,created_at FROM donors WHERE user_id=$1 ORDER BY id DESC",[req.session.user.id]);res.json(r.rows);
 }));
 app.post("/api/donors",asyncRoute(async(req,res)=>{
-  const b=req.body,name=clean(b.name),group=clean(b.blood_group),area=clean(b.area),availability=b.availability==="Unavailable"?"Unavailable":"Available",last=clean(b.last_donation)||null;
-  if(name.length<2||name.length>80||!validGroup(group)||!area||area.length>100||(last&&!validDate(last)))return res.status(400).json({error:"Enter valid donor details and a valid last donation date."});
+  const b=req.body,name=clean(b.name),group=clean(b.blood_group),area=clean(b.area),availability=clean(b.availability||"Available"),last=clean(b.last_donation)||null;
+  if(name.length<2||name.length>80||!validGroup(group)||!area||area.length>100||!["Available","Unavailable"].includes(availability)||(last&&!validDate(last)))return res.status(400).json({error:"Enter valid donor details and a valid last donation date."});
   const r=await pool.query("INSERT INTO donors(user_id,name,blood_group,area,availability,last_donation) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",[req.session.user.id,name,group,area,availability,last]);res.status(201).json({id:r.rows[0].id});
 }));
 app.patch("/api/donors/:id",asyncRoute(async(req,res)=>{
@@ -149,8 +149,8 @@ app.get("/api/requests",asyncRoute(async(req,res)=>{
   const r=await pool.query("SELECT * FROM blood_requests WHERE user_id=$1 ORDER BY id DESC",[req.session.user.id]);res.json(r.rows);
 }));
 app.post("/api/requests",asyncRoute(async(req,res)=>{
-  const b=req.body,patient=clean(b.patient),hospital=clean(b.hospital),group=clean(b.blood_group),area=clean(b.area),units=Number(b.units),priority=["Emergency","Urgent","Normal"].includes(b.priority)?b.priority:"Normal";
-  if(!patient||patient.length>80||!hospital||hospital.length>120||!area||area.length>100||!validGroup(group)||!Number.isInteger(units)||units<1||units>20)return res.status(400).json({error:"Check the request details and units (1–20)."});
+  const b=req.body,patient=clean(b.patient),hospital=clean(b.hospital),group=clean(b.blood_group),area=clean(b.area),units=Number(b.units),priority=clean(b.priority||"Normal");
+  if(!patient||patient.length>80||!hospital||hospital.length>120||!area||area.length>100||!validGroup(group)||!Number.isInteger(units)||units<1||units>20||!["Emergency","Urgent","Normal"].includes(priority))return res.status(400).json({error:"Check the request details and units (1–20)."});
   const r=await pool.query("INSERT INTO blood_requests(user_id,patient,hospital,blood_group,units,area,priority) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[req.session.user.id,patient,hospital,group,units,area,priority]);res.status(201).json({id:r.rows[0].id});
 }));
 app.patch("/api/requests/:id/status",asyncRoute(async(req,res)=>{
