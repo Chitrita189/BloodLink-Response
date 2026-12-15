@@ -1,26 +1,75 @@
-# BloodLink – Blood Donation & Emergency Response System
+# BloodLink Response
+### Blood Donation and Emergency Response Management System
 
-Full-stack academic project for managing donor records, blood requests, hospital contacts and preliminary donor matching.
+## About the Project
+
+BloodLink Response is a web-based application developed to make blood donor management and blood requests easier to handle.
+
+Finding a suitable blood donor during an emergency can take time. This project helps bring donor details, blood requests and hospital information together in one platform. Users can search for potential donors based on blood group and location.
 
 ## Features
-- Administrator registration and sign-in with bcrypt password hashing and PostgreSQL-backed sessions.
-- Donor records: add, list, update availability and delete.
-- Blood requests: create, list, update request status and delete.
-- Hospital directory: add, list and delete.
-- Preliminary donor matching by blood group and area.
-- Dashboard counts backed by PostgreSQL.
 
-## Technology
-HTML, CSS, JavaScript, Node.js, Express and PostgreSQL (Neon-compatible).
+- User registration and login
+- Donor details management
+- Blood request management
+- Hospital information management
+- Search for potential donors by blood group and location
+- Dashboard to view application information
 
-## Run locally
-1. Install Node.js 20 or later.
-2. Clone or download this repository.
-3. Run `npm install`.
-4. Create a `.env` file based on `.env.example`.
-5. Set `DATABASE_URL` to your PostgreSQL connection string and set a strong `SESSION_SECRET`.
-6. Run `npm start`.
-7. Open http://localhost:3000 and create an administrator account.
+## Technologies Used
 
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Node.js, Express.js
+- **Database:** PostgreSQL (Neon)
+- **Hosting:** Render
 
+## Project Structure
 
+```text
+BloodLink-Response/
+├── frontend/
+├── backend/
+├── database/
+├── tests/
+├── documents/
+├── .github/
+├── package.json
+├── render.yaml
+└── README.md
+```
+
+## How to Run Locally
+
+**Requirements:** Node.js 20 or later and a PostgreSQL database.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/Chitrita189/BloodLink-Response.git
+   ```
+
+2. Open the project folder:
+
+   ```bash
+   cd BloodLink-Response
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+4. Create a `.env` file using `.env.example` and configure `DATABASE_URL` and `SESSION_SECRET`.
+
+5. Start the application:
+
+   ```bash
+   npm start
+   ```
+
+6. Open `http://localhost:3000` in your browser.
+
+## Live Demo
+
+[BloodLink Response](https://bloodlink-response-v8hl.onrender.com)
