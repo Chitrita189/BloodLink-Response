@@ -6,7 +6,6 @@ BloodLink Response is a web application project I worked on to make it easier to
 The idea behind this project is simple: when someone needs blood, finding possible donors can take time. This application helps organise the information and search for potential donors using blood group and location.
 
 **Live Demo:** https://bloodlink-response-v8hl.onrender.com  
-**GitHub:** https://github.com/Chitrita189/BloodLink-Response
 
 ## What the project includes
 
@@ -63,12 +62,4 @@ BloodLink-Response/
 
 5. Open http://localhost:3000 in your browser.
 
-## Project documents
 
-- [Project Report](documents/project-report.docx)
-- [Project Presentation](documents/project-presentation.pptx)
-- [UML and DFD Diagrams](documents/diagrams.docx)
-
-## Note
-
-This is an academic project and a demonstration of a blood donor management system. Search results are only potential matches; donor availability and medical compatibility must be checked by qualified healthcare professionals.
