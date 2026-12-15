@@ -1,137 +1,74 @@
-# 🩸 BloodLink Response
+# BloodLink Response
 ### Blood Donation & Emergency Response Management System
 
-<p align="center">
-  A student-built web application for organising blood donors, blood requests and hospital information in one place.
-</p>
+BloodLink Response is a web application project I worked on to make it easier to manage blood donor details, blood requests and hospital information in one place.
 
-<p align="center">
-  <a href="https://bloodlink-response-v8hl.onrender.com">Live Demo</a> ·
-  <a href="https://github.com/Chitrita189/BloodLink-Response">Source Code</a>
-</p>
+The idea behind this project is simple: when someone needs blood, finding possible donors can take time. This application helps organise the information and search for potential donors using blood group and location.
 
----
+**Live Demo:** https://bloodlink-response-v8hl.onrender.com  
+**GitHub:** https://github.com/Chitrita189/BloodLink-Response
 
-## ✨ About the Project
+## What the project includes
 
-Finding suitable blood donors quickly can be difficult when information is scattered. **BloodLink Response** is an academic full-stack project that brings donor records, blood requests and hospital details together in a single web application.
+- User registration and login
+- Adding and managing donor details
+- Creating and managing blood requests
+- Storing hospital information
+- Searching for potential donors by blood group and area
+- A dashboard to view application information
 
-Users can create an account, manage records and view preliminary donor matches based on blood group and area.
+## Technologies used
 
-## 🚀 Features
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Node.js, Express.js
+- **Database:** PostgreSQL (Neon)
+- **Hosting:** Render
 
-- **Account access** – user registration and sign-in.
-- **Donor management** – add, view, update availability and remove donor records.
-- **Blood requests** – record required blood group, units, hospital, area and request status.
-- **Hospital directory** – maintain hospital information.
-- **Donor search** – find preliminary matches using blood group and area.
-- **Dashboard** – view summaries of donors, requests and hospitals.
-- **Data storage** – persist application records in PostgreSQL.
-
-## 🧰 Technology Stack
-
-| Layer | Tools |
-| --- | --- |
-| Frontend | HTML5, CSS3, JavaScript |
-| Backend | Node.js, Express.js |
-| Database | PostgreSQL, Neon |
-| Authentication | Express sessions, bcrypt |
-| Security | Helmet, rate limiting, secure cookies |
-| Hosting | Render |
-| Testing | Node.js integration tests, GitHub Actions |
-
-## 🗂️ Repository Structure
+## Folder structure
 
 ```text
 BloodLink-Response/
-├── frontend/                 # HTML, CSS and browser JavaScript
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── backend/                  # Express application and database connection
-│   ├── server.js
-│   └── src/
-│       └── database.js
-├── database/                 # PostgreSQL schema
-│   └── schema.postgres.sql
-├── tests/                    # API integration tests
-│   └── integration-test.js
-├── documents/                # Project submission and technical documents
-│   ├── project-report.docx
-│   ├── project-presentation.pptx
-│   ├── diagrams.docx
-│   ├── DATABASE_DEPLOYMENT.md
-│   └── SECURITY.md
-├── .github/workflows/        # Continuous integration
-├── .env.example              # Environment variable template
+├── frontend/       # Website files
+├── backend/        # Server and database connection
+├── database/       # Database schema
+├── tests/          # Integration tests
+├── documents/      # Project report, presentation and diagrams
+├── .github/        # GitHub Actions workflow
 ├── package.json
 ├── render.yaml
 └── README.md
 ```
 
-## ⚙️ Run Locally
+## Running the project locally
 
-### Prerequisites
-- Node.js 20 or later
-- A PostgreSQL database
+**Requirements:** Node.js 20 or later and a PostgreSQL database.
 
-### Setup
-
-1. Clone this repository:
+1. Clone the repository:
    ```bash
    git clone https://github.com/Chitrita189/BloodLink-Response.git
    cd BloodLink-Response
    ```
 
-2. Install dependencies:
+2. Install the required packages:
    ```bash
    npm install
    ```
 
-3. Copy `.env.example` to `.env` and configure:
-   - `DATABASE_URL` – your PostgreSQL connection string.
-   - `SESSION_SECRET` – a random secret of at least 32 characters.
-   - `NODE_ENV` – use `development` locally.
+3. Create a `.env` file using `.env.example`. Add your PostgreSQL connection string as `DATABASE_URL` and set a `SESSION_SECRET`.
 
 4. Start the application:
    ```bash
    npm start
    ```
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser and register an account.
+5. Open http://localhost:3000 in your browser.
 
-### Run Integration Tests
-
-Configure a test PostgreSQL database and start the application, then run:
-
-```bash
-npm run test:integration
-```
-
-GitHub Actions also runs the integration test workflow against a temporary PostgreSQL service.
-
-## 📚 Project Documents
+## Project documents
 
 - [Project Report](documents/project-report.docx)
 - [Project Presentation](documents/project-presentation.pptx)
-- [UML & DFD Diagrams](documents/diagrams.docx)
-- [Database & Deployment Guide](documents/DATABASE_DEPLOYMENT.md)
-- [Security Notes](documents/SECURITY.md)
+- [UML and DFD Diagrams](documents/diagrams.docx)
 
-## 🌐 Deployment
+## Note
 
-The application is configured for deployment on Render and uses PostgreSQL for persistent data. The live demo is available at:
-
-**https://bloodlink-response-v8hl.onrender.com**
-
-Deployment requires the environment variables described above. Keep credentials in the hosting provider's environment settings; never commit a real `.env` file.
-
-## ⚠️ Important Notice
-
-BloodLink Response is an **academic software demonstration**, not a clinical blood-bank, medical decision-support or emergency-dispatch service. Donor matching is preliminary only. Qualified healthcare professionals must independently verify donor eligibility, blood compatibility, required testing and cross-matching. The application does not verify hospitals, guarantee donor availability, arrange transfusions or send SMS, email or push notifications. Use synthetic data only.
-
----
-
-<p align="center">
-  Built as a learning project to explore web development, backend APIs, database integration and software project organisation.
-</p>
+This is an academic project and a demonstration of a blood donor management system. Search results are only potential matches; donor availability and medical compatibility must be checked by qualified healthcare professionals.
