@@ -1,74 +1,74 @@
 # BloodLink Response
-### Blood Donation & Emergency Response Management System
+### Blood Donation and Emergency Response Management System
 
-BloodLink Response is a web application project I worked on to make it easier to manage blood donor details, blood requests and hospital information in one place.
+## About the Project
 
-The idea behind this project is simple: when someone needs blood, finding possible donors can take time. This application helps organise the information and search for potential donors using blood group and location.
+BloodLink Response is a web-based application developed to make blood donor management and blood requests easier to handle.
 
-**Live Demo:** https://bloodlink-response-v8hl.onrender.com  
-**GitHub:** https://github.com/Chitrita189/BloodLink-Response
+Finding a suitable blood donor during an emergency can take time. This project helps bring donor details, blood requests and hospital information together in one platform. Users can search for potential donors based on blood group and location.
 
-## What the project includes
+## Features
 
 - User registration and login
-- Adding and managing donor details
-- Creating and managing blood requests
-- Storing hospital information
-- Searching for potential donors by blood group and area
-- A dashboard to view application information
+- Donor details management
+- Blood request management
+- Hospital information management
+- Search for potential donors by blood group and location
+- Dashboard to view application information
 
-## Technologies used
+## Technologies Used
 
 - **Frontend:** HTML, CSS, JavaScript
 - **Backend:** Node.js, Express.js
 - **Database:** PostgreSQL (Neon)
 - **Hosting:** Render
 
-## Folder structure
+## Project Structure
 
 ```text
 BloodLink-Response/
-├── frontend/       # Website files
-├── backend/        # Server and database connection
-├── database/       # Database schema
-├── tests/          # Integration tests
-├── documents/      # Project report, presentation and diagrams
-├── .github/        # GitHub Actions workflow
+├── frontend/
+├── backend/
+├── database/
+├── tests/
+├── documents/
+├── .github/
 ├── package.json
 ├── render.yaml
 └── README.md
 ```
 
-## Running the project locally
+## How to Run Locally
 
 **Requirements:** Node.js 20 or later and a PostgreSQL database.
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/Chitrita189/BloodLink-Response.git
+   ```
+
+2. Open the project folder:
+
+   ```bash
    cd BloodLink-Response
    ```
 
-2. Install the required packages:
+3. Install dependencies:
+
    ```bash
    npm install
    ```
 
-3. Create a `.env` file using `.env.example`. Add your PostgreSQL connection string as `DATABASE_URL` and set a `SESSION_SECRET`.
+4. Create a `.env` file using `.env.example` and configure `DATABASE_URL` and `SESSION_SECRET`.
 
-4. Start the application:
+5. Start the application:
+
    ```bash
    npm start
    ```
 
-5. Open http://localhost:3000 in your browser.
+6. Open `http://localhost:3000` in your browser.
 
-## Project documents
 
-- [Project Report](documents/project-report.docx)
-- [Project Presentation](documents/project-presentation.pptx)
-- [UML and DFD Diagrams](documents/diagrams.docx)
 
-## Note
-
-This is an academic project and a demonstration of a blood donor management system. Search results are only potential matches; donor availability and medical compatibility must be checked by qualified healthcare professionals.
