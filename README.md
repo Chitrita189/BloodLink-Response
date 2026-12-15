@@ -22,10 +22,3 @@ HTML, CSS, JavaScript, Node.js, Express and PostgreSQL (Neon-compatible).
 6. Run `npm start`.
 7. Open http://localhost:3000 and create an administrator account.
 
-The schema is initialized automatically on startup. Keep environment secrets private. Never commit `.env` or real personal/medical data.
-
-
-## Deployment
-Deploy the Node.js Express server on a host that supports secure environment variables. Configure `DATABASE_URL` with the Neon pooled connection string, a strong `SESSION_SECRET`, `NODE_ENV=production` and HTTPS. GitHub Pages alone cannot run this backend.
-
-See [DATABASE_DEPLOYMENT.md](DATABASE_DEPLOYMENT.md) for Neon configuration details.
