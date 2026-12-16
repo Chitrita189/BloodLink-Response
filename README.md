@@ -3,8 +3,6 @@
 
 BloodLink Response is a web-based academic project for organising donor records, blood requests and hospital information in one dashboard. It provides preliminary donor-record matching using blood group and area.
 
-> **Important:** This is an academic demonstration, not a clinical blood-bank or emergency-dispatch service. Do not use it to make medical decisions or enter real patient or donor personal information. A qualified healthcare professional must independently verify donor eligibility, blood-group compatibility, required testing and cross-matching.
-
 ## Features
 
 - User registration, login and logout
