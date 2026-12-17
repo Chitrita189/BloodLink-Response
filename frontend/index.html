@@ -1,11 +1,99 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="BloodLink donor and blood request coordination dashboard"><title>BloodLink Response</title><link rel="stylesheet" href="/styles.css"></head><body><main class="wrap">
-<header class="head"><div><div class="brand">✚ BloodLink Response</div><div class="muted small">Blood Donation & Emergency Response System</div></div><button id="logout" class="secondary hidden">Sign out</button></header>
-<section id="auth" class="panel auth"><h1>Welcome to BloodLink</h1><p class="muted">Create an administrator account or sign in.</p><div class="tabs"><button id="loginTab" class="active">Sign in</button><button id="registerTab" class="secondary">Create account</button></div><form id="authForm"><div id="nameField" class="field hidden"><label>Name</label><input name="name" minlength="2" maxlength="80"></div><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" minlength="10" required autocomplete="current-password"></div><button id="authSubmit">Sign in</button><p id="authMessage" class="small error"></p></form></section>
-<section id="app" class="hidden"><div class="grid"><div class="panel"><div class="muted small">Registered donors</div><div class="stat" id="sDonors">0</div></div><div class="panel"><div class="muted small">Available donors</div><div class="stat" id="sAvailable">0</div></div><div class="panel"><div class="muted small">Blood requests</div><div class="stat" id="sRequests">0</div></div><div class="panel"><div class="muted small">Hospitals</div><div class="stat" id="sHospitals">0</div></div></div>
-<nav class="tabs"><button class="active" data-view="donors">Donors</button><button data-view="requests">Blood requests</button><button data-view="hospitals">Hospitals</button><button data-view="matches">Find donors</button></nav>
-<section id="v-donors" class="view active panel"><h2>Donors</h2><form id="donorForm" class="row"><div class="field"><label>Full name</label><input name="name" required maxlength="80"></div><div class="field"><label>Blood group</label><select name="blood_group" required></select></div><div class="field"><label>Area</label><input name="area" required maxlength="100"></div><div class="field"><label>Last donation date (optional)</label><input name="last_donation" type="date"></div><div class="field"><label>Availability</label><select name="availability"><option>Available</option><option>Unavailable</option></select></div><button>Add donor</button></form><div class="table"><table><thead><tr><th>Name</th><th>Group</th><th>Area</th><th>Availability</th><th>Action</th></tr></thead><tbody id="donorRows"></tbody></table></div></section>
-<section id="v-requests" class="view panel"><h2>Blood requests</h2><form id="requestForm" class="row"><div class="field"><label>Patient / reference</label><input name="patient" required></div><div class="field"><label>Hospital</label><input name="hospital" required></div><div class="field"><label>Blood group</label><select name="blood_group" required></select></div><div class="field"><label>Units</label><input name="units" type="number" min="1" max="20" value="1" required></div><div class="field"><label>Area</label><input name="area" required></div><div class="field"><label>Priority</label><select name="priority"><option>Emergency</option><option>Urgent</option><option>Normal</option></select></div><button>Create request</button></form><div class="table"><table><thead><tr><th>Patient</th><th>Hospital</th><th>Group</th><th>Units</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody id="requestRows"></tbody></table></div></section>
-<section id="v-hospitals" class="view panel"><h2>Hospitals</h2><form id="hospitalForm" class="row"><div class="field"><label>Hospital name</label><input name="name" required></div><div class="field"><label>Area</label><input name="area" required></div><div class="field"><label>Contact</label><input name="contact"></div><button>Add hospital</button></form><div class="table"><table><thead><tr><th>Name</th><th>Area</th><th>Contact</th><th>Action</th></tr></thead><tbody id="hospitalRows"></tbody></table></div></section>
-<section id="v-matches" class="view panel"><h2>Find compatible donor records</h2><form id="matchForm" class="row"><div class="field"><label>Required blood group</label><select name="blood_group" required></select></div><div class="field"><label>Area (optional)</label><input name="area"></div><button>Search</button></form><div id="matchRows"></div><p class="notice">Software matching is preliminary only. A qualified healthcare professional must verify donor eligibility, compatibility and cross-match before any clinical decision. This project does not arrange or guarantee transfusions.</p></section>
-<p id="message" class="small"></p></section></main><script src="/app.js" defer></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="BloodLink Response — donor and emergency blood request coordination">
+  <title>BloodLink Response</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <section id="auth" class="auth-screen">
+    <div class="auth-brand"><span class="brand-mark">✚</span><span>BloodLink <b>Response</b></span></div>
+    <div class="auth-card">
+      <div class="eyebrow">BLOOD DONATION & EMERGENCY RESPONSE</div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="muted" id="authSubtitle">Sign in to manage your donor network and blood requests.</p>
+      <div class="auth-switch"><button id="loginTab" class="switch active" type="button">Sign in</button><button id="registerTab" class="switch" type="button">Create account</button></div>
+      <form id="authForm">
+        <div id="nameField" class="field hidden"><label for="authName">Full name</label><input id="authName" name="name" minlength="2" maxlength="80" autocomplete="name"></div>
+        <div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" minlength="10" required autocomplete="current-password" placeholder="At least 10 characters"></div>
+        <button id="authSubmit" class="primary full" type="submit">Sign in</button>
+        <p id="authMessage" class="form-message" role="alert"></p>
+      </form>
+    </div>
+    <p class="auth-foot">A coordination workspace for donor records and blood requests.</p>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="BloodLink Response home"><span class="brand-mark">✚</span><span>BloodLink <b>Response</b><small>EMERGENCY COORDINATION</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-view="donors"><span class="nav-icon">♡</span>Donors</button>
+        <button class="nav-item" data-view="requests"><span class="nav-icon">▤</span>Blood requests</button>
+        <button class="nav-item" data-view="hospitals"><span class="nav-icon">⌂</span>Hospitals</button>
+        <button class="nav-item" data-view="matches"><span class="nav-icon">⌕</span>Find donors</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon">♥</span><div><b>Every donor matters</b><p>Keep donor details and availability up to date.</p></div></div>
+        <button id="logout" class="logout-button"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left"><button id="menuToggle" class="menu-toggle" aria-label="Toggle navigation">☰</button><div><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="topbar-caption">Blood Donation & Emergency Response System</div></div></div>
+        <div class="topbar-right"><span class="status-dot"></span><span class="signed-in-label">Workspace active</span><div class="avatar">BL</div></div>
+      </header>
+
+      <div class="page-wrap">
+        <section id="v-overview" class="view active">
+          <div class="page-heading"><div><div class="eyebrow">YOUR WORKSPACE</div><h1>Overview</h1><p class="muted">A clear view of your donor records and blood request activity.</p></div><button class="primary" data-go="requests">＋ New blood request</button></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-top"><span>Registered donors</span><span class="stat-icon red">♡</span></div><strong id="sDonors">0</strong><small>Total donor records</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Available donors</span><span class="stat-icon green">✓</span></div><strong id="sAvailable">0</strong><small>Marked as available</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Blood requests</span><span class="stat-icon amber">▤</span></div><strong id="sRequests">0</strong><small id="openRequestsCaption">Requests recorded</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Hospitals</span><span class="stat-icon blue">⌂</span></div><strong id="sHospitals">0</strong><small>Hospital records</small></article>
+          </div>
+          <div class="overview-grid">
+            <section class="content-card activity-card"><div class="card-heading"><div><h2>Recent blood requests</h2><p>Latest requests added to your workspace</p></div><button class="text-button" data-go="requests">View all →</button></div><div id="recentRequests" class="recent-list"><div class="empty-state">No requests yet. Create a request to see it here.</div></div></section>
+            <section class="content-card quick-card"><div class="card-heading"><div><h2>Quick actions</h2><p>Go directly to a task</p></div></div><button class="quick-action" data-go="donors"><span class="quick-icon red">＋</span><span><b>Add a donor</b><small>Register a donor record</small></span><span class="quick-arrow">→</span></button><button class="quick-action" data-go="requests"><span class="quick-icon amber">＋</span><span><b>Create a request</b><small>Record a blood requirement</small></span><span class="quick-arrow">→</span></button><button class="quick-action" data-go="matches"><span class="quick-icon blue">⌕</span><span><b>Find donors</b><small>Search available records</small></span><span class="quick-arrow">→</span></button></section>
+          </div>
+          <div class="disclaimer"><b>Important:</b> BloodLink provides preliminary record filtering only. It does not verify donor eligibility or medical compatibility. All clinical decisions must be made by qualified healthcare professionals.</div>
+        </section>
+
+        <section id="v-donors" class="view">
+          <div class="page-heading"><div><div class="eyebrow">PEOPLE & AVAILABILITY</div><h1>Donors</h1><p class="muted">Maintain donor information and keep availability current.</p></div><span class="page-count" id="donorCount">0 records</span></div>
+          <section class="content-card"><div class="card-heading"><div><h2>Add donor</h2><p>Enter the donor's details below.</p></div></div><form id="donorForm" class="form-grid donor-grid"><div class="field"><label>Full name</label><input name="name" required maxlength="80" placeholder="Donor name"></div><div class="field"><label>Blood group</label><select name="blood_group" required></select></div><div class="field"><label>Area</label><input name="area" required maxlength="100" placeholder="Area / locality"></div><div class="field"><label>Last donation date <span class="optional">(optional)</span></label><input name="last_donation" type="date"></div><div class="field"><label>Availability</label><select name="availability"><option>Available</option><option>Unavailable</option></select></div><div class="form-action"><button class="primary" type="submit">＋ Add donor</button></div></form></section>
+          <section class="content-card table-card"><div class="card-heading"><div><h2>Donor directory</h2><p>Donor records in this account</p></div><input id="donorFilter" class="table-search" placeholder="Search name, group or area…" aria-label="Search donors"></div><div class="table-wrap"><table><thead><tr><th>DONOR</th><th>BLOOD GROUP</th><th>AREA</th><th>AVAILABILITY</th><th>LAST DONATION</th><th>ACTION</th></tr></thead><tbody id="donorRows"></tbody></table></div><div id="donorEmpty" class="empty-state hidden">No donor records found.</div></section>
+        </section>
+
+        <section id="v-requests" class="view">
+          <div class="page-heading"><div><div class="eyebrow">EMERGENCY WORKFLOW</div><h1>Blood requests</h1><p class="muted">Record requirements and track request progress.</p></div><span class="page-count" id="requestCount">0 requests</span></div>
+          <section class="content-card"><div class="card-heading"><div><h2>Create blood request</h2><p>Capture the essential request information.</p></div></div><form id="requestForm" class="form-grid"><div class="field"><label>Patient / reference</label><input name="patient" required maxlength="80" placeholder="Patient or reference name"></div><div class="field"><label>Hospital</label><input name="hospital" required maxlength="120" placeholder="Hospital name"></div><div class="field"><label>Blood group</label><select name="blood_group" required></select></div><div class="field"><label>Units required</label><input name="units" type="number" min="1" max="20" value="1" required></div><div class="field"><label>Area</label><input name="area" required maxlength="100" placeholder="Area / locality"></div><div class="field"><label>Priority</label><select name="priority"><option>Emergency</option><option>Urgent</option><option>Normal</option></select></div><div class="form-action"><button class="primary" type="submit">＋ Create request</button></div></form></section>
+          <section class="content-card table-card"><div class="card-heading"><div><h2>Request tracker</h2><p>Update the status as the request progresses.</p></div></div><div class="table-wrap"><table><thead><tr><th>PATIENT / REF.</th><th>HOSPITAL</th><th>GROUP</th><th>UNITS</th><th>PRIORITY</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="requestRows"></tbody></table></div><div id="requestEmpty" class="empty-state hidden">No blood requests yet.</div></section>
+        </section>
+
+        <section id="v-hospitals" class="view">
+          <div class="page-heading"><div><div class="eyebrow">HEALTHCARE LOCATIONS</div><h1>Hospitals</h1><p class="muted">Keep hospital names and contact information organised.</p></div><span class="page-count" id="hospitalCount">0 hospitals</span></div>
+          <section class="content-card"><div class="card-heading"><div><h2>Add hospital</h2><p>Save a hospital record to your workspace.</p></div></div><form id="hospitalForm" class="form-grid"><div class="field"><label>Hospital name</label><input name="name" required maxlength="120" placeholder="Hospital name"></div><div class="field"><label>Area</label><input name="area" required maxlength="100" placeholder="Area / locality"></div><div class="field"><label>Contact number</label><input name="contact" maxlength="30" placeholder="Contact details"></div><div class="form-action"><button class="primary" type="submit">＋ Add hospital</button></div></form></section>
+          <section class="content-card table-card"><div class="card-heading"><div><h2>Hospital directory</h2><p>Saved hospital records</p></div></div><div class="table-wrap"><table><thead><tr><th>HOSPITAL</th><th>AREA</th><th>CONTACT</th><th>ACTION</th></tr></thead><tbody id="hospitalRows"></tbody></table></div><div id="hospitalEmpty" class="empty-state hidden">No hospital records yet.</div></section>
+        </section>
+
+        <section id="v-matches" class="view">
+          <div class="page-heading"><div><div class="eyebrow">DONOR DISCOVERY</div><h1>Find donors</h1><p class="muted">Filter available donor records by blood group and area.</p></div></div>
+          <section class="content-card search-panel"><div class="card-heading"><div><h2>Search donor records</h2><p>Choose the required group and optionally narrow by area.</p></div></div><form id="matchForm" class="search-form"><div class="field"><label>Required blood group</label><select name="blood_group" required></select></div><div class="field"><label>Area / locality <span class="optional">(optional)</span></label><input name="area" placeholder="Enter an area"></div><button class="primary" type="submit">⌕ Search donors</button></form></section>
+          <section class="content-card table-card"><div class="card-heading"><div><h2>Matching donor records</h2><p id="matchSummary">Search results will appear here.</p></div></div><div id="matchRows" class="match-grid"><div class="empty-state">Enter search details to find available donor records.</div></div></section>
+          <div class="disclaimer"><b>Clinical safety notice:</b> This is a preliminary software filter, not a medical compatibility or eligibility decision. A qualified healthcare professional must verify donor eligibility, blood compatibility and cross-match. The system does not confirm availability or arrange transfusions.</div>
+        </section>
+        <div id="message" class="toast" role="status" aria-live="polite"></div>
+        <footer class="page-footer">BloodLink Response <span>•</span> Blood Donation & Emergency Response System</footer>
+      </div>
+    </main>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
