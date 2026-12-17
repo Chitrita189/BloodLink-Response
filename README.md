@@ -4,8 +4,6 @@
 
 BloodLink Response is a web application for organising donor records, blood requests and hospital information. It provides an account-based workspace with separate pages for dashboard overview, donor management, request tracking, hospital records and donor search.
 
-> **Project status:** Academic software project. Donor search is a preliminary record filter only; it does not make medical compatibility or donor-eligibility decisions.
-
 ## Live application
 
 **[Open BloodLink Response](https://bloodlink-response-v8hl.onrender.com)**
