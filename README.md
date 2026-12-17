@@ -1,17 +1,40 @@
 # BloodLink Response
-### Blood Donation and Emergency Response Management System
 
-BloodLink Response is a web-based academic project for organising donor records, blood requests and hospital information in one dashboard. It provides preliminary donor-record matching using blood group and area.
+### Blood Donation & Emergency Response System
+
+BloodLink Response is a web application for organising donor records, blood requests and hospital information. It provides an account-based workspace with separate pages for dashboard overview, donor management, request tracking, hospital records and donor search.
+
+> **Project status:** Academic software project. Donor search is a preliminary record filter only; it does not make medical compatibility or donor-eligibility decisions.
+
+## Live application
+
+**[Open BloodLink Response](https://bloodlink-response-v8hl.onrender.com)**
+
+The application is hosted on Render. The free service may take a little time to wake after inactivity.
+
+## Application interface
+
+The redesigned interface uses a persistent left sidebar and separate workspace pages rather than placing every module in one screen.
+
+| Page | Purpose |
+|---|---|
+| **Overview** | View donor, available donor, blood request and hospital totals, recent requests and quick actions. |
+| **Donors** | Add donor records, search the donor directory, review availability and update or delete records. |
+| **Blood requests** | Create blood requests and track their progress through status updates. |
+| **Hospitals** | Add, view and manage hospital records. |
+| **Find donors** | Filter available donor records by blood group and optionally by area. |
+
+The layout is responsive and includes a mobile navigation toggle.
 
 ## Features
 
-- User registration, login and logout
+- Account registration, login and logout
 - Password hashing and server-side sessions stored in PostgreSQL
-- Dashboard counts for donor records, available donor records, blood requests and hospitals
-- Add, view, update availability and delete donor records
-- Create, view, update status and delete blood requests
-- Add and delete hospital information
-- Preliminary donor-record matching by blood group and optional area
+- Account-specific dashboard statistics
+- Donor record creation, listing, availability updates and deletion
+- Blood request creation, listing, status updates and deletion
+- Hospital record creation, listing and deletion
+- Preliminary donor search by blood group and optional area
 - Input validation, parameterised database queries, rate limiting and security headers
 - PostgreSQL database initialisation on application startup
 - Automated PostgreSQL integration tests through GitHub Actions
@@ -32,9 +55,10 @@ BloodLink Response is a web-based academic project for organising donor records,
 ## How the application works
 
 1. A user creates an account or signs in.
-2. The backend validates the submitted data and stores records in PostgreSQL.
-3. The dashboard displays the records associated with the signed-in account.
-4. The donor search filters that account's available donor records by the selected blood group and, optionally, area.
+2. The backend validates submitted data and stores records in PostgreSQL.
+3. The overview page displays records associated with the signed-in account.
+4. Users navigate to separate pages to manage donors, requests and hospitals.
+5. Donor search filters that account's available donor records by blood group and, optionally, area.
 
 **Account data is isolated:** each account can access only the donor, request and hospital records created under that account. The current version does not provide a shared public donor directory across different accounts.
 
@@ -62,6 +86,7 @@ BloodLink Response is a web-based academic project for organising donor records,
    ```
 
 3. Create a `.env` file in the project root using `.env.example` as a reference. Set:
+
    - `DATABASE_URL`: PostgreSQL connection string
    - `SESSION_SECRET`: a random secret of at least 32 characters
    - `NODE_ENV=development`
@@ -87,12 +112,6 @@ npm run test:integration
 ```
 
 The GitHub Actions workflow provisions a temporary PostgreSQL 16 database and runs the integration tests on pushes and pull requests to `main` and `full-stack-development`.
-
-## Live demo
-
-[Open BloodLink Response](https://bloodlink-response-v8hl.onrender.com)
-
-The live service is hosted on Render. The free service may take some time to wake after a period of inactivity.
 
 ## Project structure
 
